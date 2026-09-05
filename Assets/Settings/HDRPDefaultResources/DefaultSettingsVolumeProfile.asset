@@ -146,6 +146,9 @@ MonoBehaviour:
   directionalLightsOnly:
     m_OverrideState: 1
     m_Value: 0
+  volumetricLightingDensityCutoff:
+    m_OverrideState: 1
+    m_Value: 0
 --- !u!114 &-8500501345142028434
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -476,6 +479,31 @@ MonoBehaviour:
   reflectionProbeIntensityMultiplier:
     m_OverrideState: 1
     m_Value: 1
+--- !u!114 &-4452533471535335142
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e0c2c5258554642be37aa600633ebb, type: 3}
+  m_Name: EyeBlink
+  m_EditorClassIdentifier: Assembly-CSharp::UHFPS.Rendering.EyeBlink
+  active: 1
+  Blink:
+    m_OverrideState: 1
+    m_Value: 0
+  VignetteOuterRing:
+    m_OverrideState: 1
+    m_Value: 0.4
+  VignetteInnerRing:
+    m_OverrideState: 1
+    m_Value: 0.5
+  VignetteAspectRatio:
+    m_OverrideState: 1
+    m_Value: 1
 --- !u!114 &-4137673254655318850
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -571,6 +599,37 @@ MonoBehaviour:
   scale:
     m_OverrideState: 1
     m_Value: 1
+--- !u!114 &-2798737453216787257
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8e4c8d42d98cc44591eb67179c4d527, type: 3}
+  m_Name: Scanlines
+  m_EditorClassIdentifier: Assembly-CSharp::UHFPS.Rendering.Scanlines
+  active: 1
+  ScanlinesStrength:
+    m_OverrideState: 1
+    m_Value: 0
+  ScanlinesSharpness:
+    m_OverrideState: 1
+    m_Value: 1.5
+  ScanlinesScroll:
+    m_OverrideState: 1
+    m_Value: 2
+  ScanlinesFrequency:
+    m_OverrideState: 1
+    m_Value: 5
+  GlitchIntensity:
+    m_OverrideState: 1
+    m_Value: 0
+  GlitchFrequency:
+    m_OverrideState: 1
+    m_Value: 0
 --- !u!114 &-1948486662955970935
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -596,6 +655,50 @@ MonoBehaviour:
   texture:
     m_OverrideState: 1
     m_Value: {fileID: 0}
+--- !u!114 &-1693750796623298104
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ebfbf98e209624085aa89cb8d5ce8f, type: 3}
+  m_Name: Raindrop
+  m_EditorClassIdentifier: Assembly-CSharp::UHFPS.Rendering.Raindrop
+  active: 1
+  Raining:
+    m_OverrideState: 1
+    m_Value: 0
+  DropletsMask:
+    m_OverrideState: 1
+    m_Value: {fileID: 0}
+    dimension: 1
+  Tiling:
+    m_OverrideState: 1
+    m_Value: {x: 1, y: 1}
+  Distortion:
+    m_OverrideState: 1
+    m_Value: 0.5
+  DistortionScale:
+    m_OverrideState: 1
+    m_Value: 10
+  TilingScale:
+    m_OverrideState: 1
+    m_Value: 1
+  GlobalRotation:
+    m_OverrideState: 1
+    m_Value: 0
+  DropletsGravity:
+    m_OverrideState: 1
+    m_Value: 0
+  DropletsSpeed:
+    m_OverrideState: 1
+    m_Value: 1
+  DropletsStrength:
+    m_OverrideState: 1
+    m_Value: 1
 --- !u!114 &-1016694868962581565
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -615,6 +718,12 @@ MonoBehaviour:
   enable:
     m_OverrideState: 1
     m_Value: 1
+  directionalOnly:
+    m_OverrideState: 1
+    m_Value: 0
+  halfResolution:
+    m_OverrideState: 1
+    m_Value: 0
   length:
     m_OverrideState: 1
     m_Value: 0.15
@@ -762,6 +871,11 @@ MonoBehaviour:
   m_RayMaxIterationsRT:
     m_OverrideState: 1
     m_Value: 48
+  adaptiveProbeVolumesLayerMask:
+    m_OverrideState: 1
+    m_Value:
+      serializedVersion: 0
+      m_Bits: 1
 --- !u!114 &-758833350353230868
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -835,6 +949,56 @@ MonoBehaviour:
   chromaticAbberationSampleCount:
     m_OverrideState: 1
     m_Value: 3
+--- !u!114 &-588333650300446183
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae1464be392e9a240bb628ba6cd20660, type: 3}
+  m_Name: FearTentacles
+  m_EditorClassIdentifier: Assembly-CSharp::UHFPS.Rendering.FearTentacles
+  active: 1
+  EffectFade:
+    m_OverrideState: 1
+    m_Value: 0
+  TentaclesPosition:
+    m_OverrideState: 1
+    m_Value: 0
+  LayerPosition:
+    m_OverrideState: 1
+    m_Value: 0
+  VignetteStrength:
+    m_OverrideState: 1
+    m_Value: 0
+  TentaclesSpeed:
+    m_OverrideState: 1
+    m_Value: 1
+  Tentacles:
+    m_OverrideState: 1
+    m_Value: 20
+  TopLayer:
+    m_OverrideState: 1
+    m_Value: 0
+--- !u!114 &-542735770241411373
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf4ca3f87079ba246a93410400bb24c4, type: 3}
+  m_Name: ChromaKeying
+  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.Compositor.ChromaKeying
+  active: 1
+  activate:
+    m_OverrideState: 1
+    m_Value: 0
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -890,6 +1054,13 @@ MonoBehaviour:
   - {fileID: 1918101770842916632}
   - {fileID: -6540514111184067192}
   - {fileID: 2044197306030878128}
+  - {fileID: 1287337794320893092}
+  - {fileID: -542735770241411373}
+  - {fileID: -588333650300446183}
+  - {fileID: -4452533471535335142}
+  - {fileID: 1788313913040420370}
+  - {fileID: -1693750796623298104}
+  - {fileID: -2798737453216787257}
 --- !u!114 &448115243408767295
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -933,6 +1104,19 @@ MonoBehaviour:
   includeSunInBaking:
     m_OverrideState: 1
     m_Value: 0
+  m_SkyVersion: 1
+  enableDistortion:
+    m_OverrideState: 1
+    m_Value: 0
+  procedural:
+    m_OverrideState: 1
+    m_Value: 1
+  scrollDirection:
+    m_OverrideState: 1
+    m_Value: 0
+  m_ObsoleteScrollSpeed:
+    m_OverrideState: 1
+    m_Value: 1
   hdriSky:
     m_OverrideState: 1
     m_Value: {fileID: 8900000, guid: 8253d41e6e8b11a4cbe77a4f8f82934d, type: 3}
@@ -1004,19 +1188,6 @@ MonoBehaviour:
   rectLightShadow:
     m_OverrideState: 1
     m_Value: 0
-  m_SkyVersion: 1
-  enableDistortion:
-    m_OverrideState: 1
-    m_Value: 0
-  procedural:
-    m_OverrideState: 1
-    m_Value: 1
-  scrollDirection:
-    m_OverrideState: 1
-    m_Value: 0
-  m_ObsoleteScrollSpeed:
-    m_OverrideState: 1
-    m_Value: 1
 --- !u!114 &761249601646457412
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1045,6 +1216,19 @@ MonoBehaviour:
   saturation:
     m_OverrideState: 1
     m_Value: 0
+--- !u!114 &1287337794320893092
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da907761ad48a684aa45e5dc639d9304, type: 3}
+  m_Name: AlphaInjection
+  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.Compositor.AlphaInjection
+  active: 1
 --- !u!114 &1501199423866068322
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1091,6 +1275,46 @@ MonoBehaviour:
   m_HighQualityFiltering:
     m_OverrideState: 1
     m_Value: 1
+--- !u!114 &1788313913040420370
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06cbfc299aae2cc469a02f02730e7db1, type: 3}
+  m_Name: BloodDisortion
+  m_EditorClassIdentifier: Assembly-CSharp::UHFPS.Rendering.BloodDisortion
+  active: 1
+  BlendColor:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 1, b: 1, a: 1}
+  OverlayColor:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 1, b: 1, a: 1}
+  BlendTexture:
+    m_OverrideState: 1
+    m_Value: {fileID: 0}
+  BumpMap:
+    m_OverrideState: 1
+    m_Value: {fileID: 0}
+  BloodAmount:
+    m_OverrideState: 1
+    m_Value: 0
+  MinBloodAmount:
+    m_OverrideState: 1
+    m_Value: 0
+  MaxBloodAmount:
+    m_OverrideState: 1
+    m_Value: 1
+  EdgeSharpness:
+    m_OverrideState: 1
+    m_Value: 0.5
+  Distortion:
+    m_OverrideState: 1
+    m_Value: 0.5
 --- !u!114 &1918101770842916632
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1123,6 +1347,7 @@ MonoBehaviour:
   m_Name: VisualEnvironment
   m_EditorClassIdentifier: 
   active: 1
+  m_Version: 1
   skyType:
     m_OverrideState: 1
     m_Value: 1
@@ -1153,7 +1378,6 @@ MonoBehaviour:
   fogType:
     m_OverrideState: 1
     m_Value: 0
-  m_Version: 1
 --- !u!114 &2044197306030878128
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1213,6 +1437,25 @@ MonoBehaviour:
   m_Name: VolumetricClouds
   m_EditorClassIdentifier: 
   active: 1
+  m_Version: 3
+  localClouds:
+    m_OverrideState: 1
+    m_Value: 0
+  m_ObsoleteWindSpeed:
+    m_OverrideState: 1
+    m_Value: 1
+  m_ObsoleteOrientation:
+    m_OverrideState: 1
+    m_Value: 0
+  m_ObsoleteShapeOffsetX:
+    m_OverrideState: 1
+    m_Value: 0
+  m_ObsoleteShapeOffsetY:
+    m_OverrideState: 1
+    m_Value: 0
+  m_ObsoleteShapeOffsetZ:
+    m_OverrideState: 1
+    m_Value: 0
   enable:
     m_OverrideState: 1
     m_Value: 0
@@ -1495,25 +1738,6 @@ MonoBehaviour:
     m_OverrideState: 1
     m_Value: 1
   shadowOpacityFallback:
-    m_OverrideState: 1
-    m_Value: 0
-  m_Version: 3
-  localClouds:
-    m_OverrideState: 1
-    m_Value: 0
-  m_ObsoleteWindSpeed:
-    m_OverrideState: 1
-    m_Value: 1
-  m_ObsoleteOrientation:
-    m_OverrideState: 1
-    m_Value: 0
-  m_ObsoleteShapeOffsetX:
-    m_OverrideState: 1
-    m_Value: 0
-  m_ObsoleteShapeOffsetY:
-    m_OverrideState: 1
-    m_Value: 0
-  m_ObsoleteShapeOffsetZ:
     m_OverrideState: 1
     m_Value: 0
 --- !u!114 &2097231660816403494
@@ -2306,6 +2530,16 @@ MonoBehaviour:
   includeSunInBaking:
     m_OverrideState: 1
     m_Value: 0
+  m_SkyVersion: 3
+  m_ObsoleteEarthPreset:
+    m_OverrideState: 1
+    m_Value: 1
+  planetaryRadius:
+    m_OverrideState: 1
+    m_Value: 6378100
+  planetCenterPosition:
+    m_OverrideState: 1
+    m_Value: {x: 0, y: -6378100, z: 0}
   type:
     m_OverrideState: 1
     m_Value: 1
@@ -2396,16 +2630,6 @@ MonoBehaviour:
   horizonZenithShift:
     m_OverrideState: 1
     m_Value: 0
-  m_SkyVersion: 3
-  m_ObsoleteEarthPreset:
-    m_OverrideState: 1
-    m_Value: 1
-  planetaryRadius:
-    m_OverrideState: 1
-    m_Value: 6378100
-  planetCenterPosition:
-    m_OverrideState: 1
-    m_Value: {x: 0, y: -6378100, z: 0}
 --- !u!114 &6627875414090041873
 MonoBehaviour:
   m_ObjectHideFlags: 3
