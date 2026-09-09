@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3080626455115374085}
   - component: {fileID: 2915037066276065018}
   - component: {fileID: 4917435809766744548}
+  - component: {fileID: 7646395755078908714}
   m_Layer: 0
   m_Name: Pillar.002_wall_0.001_wall_0_wall_0
   m_TagString: Untagged
@@ -90,6 +91,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &7646395755078908714
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 407971776072428668}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.039999995, y: 0.003472328, z: 0.0032999997}
+  m_Center: {x: 0, y: 0.001736164, z: 0.00015000002}
 --- !u!1 &967415565518075779
 GameObject:
   m_ObjectHideFlags: 0
@@ -101,6 +123,7 @@ GameObject:
   - component: {fileID: 355351469012906283}
   - component: {fileID: 3058467729233799571}
   - component: {fileID: 779936535764908157}
+  - component: {fileID: 4998224858183937621}
   m_Layer: 0
   m_Name: Pillar.002_old concrete wall_0.001_old_concrete_wall.003_0_old_
   m_TagString: Untagged
@@ -180,6 +203,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &4998224858183937621
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 967415565518075779}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.039999995, y: 0.06999999, z: 0.0032999997}
+  m_Center: {x: 0, y: 0.034999996, z: 0.00015000002}
 --- !u!1 &9111952636744254385
 GameObject:
   m_ObjectHideFlags: 0
