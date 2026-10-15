@@ -15,8 +15,12 @@ public class PossessionManager : MonoBehaviour
     public string PossessPrompt = "Nhập hồn";
 
     [Header("Hands")]
-    public Renderer[] HandRenderers;
+    public Transform HandsHolder;
     public Material GhostHandsMaterial;
+
+    [HideInInspector]
+    public Renderer[] HandRenderers;
+    private Material[][] baseHandMaterials;
 
     public PossessableHost Current { get; private set; }
     public bool IsGhost => Current == null;
@@ -26,7 +30,6 @@ public class PossessionManager : MonoBehaviour
 
     private float baseWalk, baseRun, baseCrouch, baseJump;
     private PlayerStateMachine.ControllerState baseStanding, baseCrouching;
-    private Material[][] baseHandMaterials;
 
     private PossessableHost lookedHost;
     private bool wasUseHeld;
@@ -42,9 +45,20 @@ public class PossessionManager : MonoBehaviour
         baseStanding = Machine.StandingState;
         baseCrouching = Machine.CrouchingState;
 
-        baseHandMaterials = new Material[HandRenderers.Length][];
-        for (int i = 0; i < HandRenderers.Length; i++)
-            baseHandMaterials[i] = HandRenderers[i].sharedMaterials;
+        if (HandsHolder != null)
+        {
+            HandRenderers = HandsHolder.GetComponentsInChildren<Renderer>(true);
+        }
+
+        if (HandRenderers != null && HandRenderers.Length > 0)
+        {
+            baseHandMaterials = new Material[HandRenderers.Length][];
+            for (int i = 0; i < HandRenderers.Length; i++)
+            {
+                if (HandRenderers[i] != null)
+                    baseHandMaterials[i] = HandRenderers[i].sharedMaterials;
+            }
+        }
 
         EnterGhostMode();
     }
@@ -125,7 +139,8 @@ public class PossessionManager : MonoBehaviour
         Player.PlayerItems.IsItemsUsable = true;
         Player.PlayerHealth.IsInvisibleToEnemies = false;
         Player.PlayerHealth.IsInvisibleToAllies = false;
-        SetHands(host.HandsMaterial);
+        
+        SetHands(host.HandsMaterials);
 
         if (interactRoutine != null) StopCoroutine(interactRoutine);
         interactRoutine = StartCoroutine(EnableInteractWhenUseReleased());
@@ -181,14 +196,46 @@ public class PossessionManager : MonoBehaviour
         SetHands(GhostHandsMaterial);
     }
 
-    private void SetHands(Material mat)
+    private void SetHands(Material singleMat)
     {
+        if (HandRenderers == null) return;
+
         for (int i = 0; i < HandRenderers.Length; i++)
         {
-            if (mat == null) { HandRenderers[i].sharedMaterials = baseHandMaterials[i]; continue; }
-            var mats = new Material[HandRenderers[i].sharedMaterials.Length];
-            for (int m = 0; m < mats.Length; m++) mats[m] = mat;
+            if (HandRenderers[i] == null) continue;
+
+            if (singleMat == null)
+            {
+                if (baseHandMaterials != null && i < baseHandMaterials.Length)
+                    HandRenderers[i].sharedMaterials = baseHandMaterials[i];
+                continue;
+            }
+
+            Material[] mats = new Material[HandRenderers[i].sharedMaterials.Length];
+            for (int m = 0; m < mats.Length; m++)
+            {
+                mats[m] = singleMat;
+            }
             HandRenderers[i].sharedMaterials = mats;
+        }
+    }
+
+    private void SetHands(Material[] customMats)
+    {
+        if (HandRenderers == null) return;
+
+        for (int i = 0; i < HandRenderers.Length; i++)
+        {
+            if (HandRenderers[i] == null) continue;
+
+            if (customMats == null || customMats.Length == 0)
+            {
+                if (baseHandMaterials != null && i < baseHandMaterials.Length)
+                    HandRenderers[i].sharedMaterials = baseHandMaterials[i];
+                continue;
+            }
+
+            HandRenderers[i].sharedMaterials = customMats;
         }
     }
 }

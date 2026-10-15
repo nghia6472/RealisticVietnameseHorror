@@ -21,7 +21,7 @@ public class PossessableHost : MonoBehaviour
     public PlayerStateMachine.ControllerState Crouching;
 
     [Header("Đôi tay")]
-    public Material HandsMaterial;
+    public Material[] HandsMaterials;
 
     [Header("Tắt khi bị nhập")]
     public NavMeshAgent Agent;

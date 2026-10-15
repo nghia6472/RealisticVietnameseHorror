@@ -41,6 +41,12 @@ namespace UHFPS.Runtime
         /// <param name="itemID">Index of the player item in the PlayerItems list.</param>
         public void SwitchPlayerItem(int itemID)
         {
+            if (PossessionManager.Instance != null && PossessionManager.Instance.IsGhost)
+            {
+                IsItemsUsable = false;
+                return;
+            }
+
             if (currentItem != null && currentItem.IsBusy() || !canSwitch || !IsItemsUsable || ExamineController.IsExamining)
                 return;
 
