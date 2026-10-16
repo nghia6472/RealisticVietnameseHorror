@@ -6,8 +6,8 @@ public class PossessableHost : MonoBehaviour
 {
     [Header("Identity")]
     public string HostID = "father";
-    public string DisplayName = "Người cha";  
-    public bool Unlocked = true; 
+    public string DisplayName = "Người cha";
+    public bool Unlocked = true;
 
     [Header("Profile khi bị nhập")]
     public float WalkSpeed = 3f;
@@ -30,6 +30,9 @@ public class PossessableHost : MonoBehaviour
     public Renderer[] BodyRenderers;
     public Collider[] BodyColliders;
 
+    [Header("Xuất hồn")]
+    public float NavMeshSearchRadius = 3f;
+
     public bool IsPossessed { get; private set; }
 
     public void OnPossessed()
@@ -37,24 +40,42 @@ public class PossessableHost : MonoBehaviour
         IsPossessed = true;
         if (Agent) Agent.enabled = false;
         if (Animator) Animator.enabled = false;
-        
+
         foreach (var b in AIBehaviours) b.enabled = false;
         foreach (var c in BodyColliders) c.enabled = false;
-        foreach (var r in BodyRenderers)
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+        foreach (var r in BodyRenderers) r.enabled = false;
     }
 
     public void OnReleased(Vector3 position, Quaternion rotation)
     {
         IsPossessed = false;
+
+        bool onNavMesh = false;
+        if (Agent)
+        {
+            if (NavMesh.SamplePosition(position, out var hit, NavMeshSearchRadius, NavMesh.AllAreas))
+            {
+                position = hit.position;
+                onNavMesh = true;
+            }
+            else
+            {
+                Debug.LogWarning($"[{name}] Không tìm thấy NavMesh gần vị trí xuất hồn, NavMeshAgent sẽ giữ trạng thái tắt.");
+            }
+        }
+
         transform.SetPositionAndRotation(position, rotation);
-        
-        foreach (var r in BodyRenderers)
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+
+        foreach (var r in BodyRenderers) r.enabled = true;
         foreach (var c in BodyColliders) c.enabled = true;
-        foreach (var b in AIBehaviours) b.enabled = true;
-        
         if (Animator) Animator.enabled = true;
-        if (Agent) { Agent.enabled = true; Agent.Warp(position); }
+
+        if (Agent && onNavMesh)
+        {
+            Agent.enabled = true;
+            Agent.Warp(position);
+        }
+
+        foreach (var b in AIBehaviours) b.enabled = true;
     }
 }
