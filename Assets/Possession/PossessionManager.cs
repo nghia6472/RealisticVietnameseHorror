@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,6 +14,14 @@ public class PossessionManager : MonoBehaviour
     public LayerMask HostMask;
     public LayerMask BlockMask;
     public string PossessPrompt = "Nhập hồn";
+
+    [Header("Hồn")]
+    [Tooltip("Số hồn hiện có.")]
+    public int Souls = 0;
+
+    public event Action<int> OnSoulsChanged;
+
+    public bool HasEnoughSoulsFor(PossessableHost host) => host != null && Souls >= host.SoulCost;
 
     [Header("Hands")]
     public Transform HandsHolder;
@@ -34,8 +43,16 @@ public class PossessionManager : MonoBehaviour
     private PossessableHost lookedHost;
     private bool wasUseHeld;
     private Coroutine interactRoutine;
+    private Coroutine possessionTimerRoutine;
 
     private void Awake() => Instance = this;
+
+    public void AddSouls(int amount)
+    {
+        if (amount == 0) return;
+        Souls = Mathf.Max(0, Souls + amount);
+        OnSoulsChanged?.Invoke(Souls);
+    }
 
     private void Start()
     {
@@ -90,19 +107,25 @@ public class PossessionManager : MonoBehaviour
             HostMask | BlockMask, QueryTriggerInteraction.Ignore))
         {
             found = hit.collider.GetComponentInParent<PossessableHost>();
-            if (found != null && !found.Unlocked) found = null;
+            if (found != null && !found.CanBePossessed) found = null;
         }
 
-        if (found == lookedHost) return;
+        var panel = GameManager.Instance.InteractInfoPanel;
+
+        if (found == null)
+        {
+            if (lookedHost != null) panel.HideInfo();
+            lookedHost = null;
+            return;
+        }
+
         lookedHost = found;
 
-        var panel = GameManager.Instance.InteractInfoPanel;
-        if (lookedHost == null) { panel.HideInfo(); return; }
-
+        bool canAfford = HasEnoughSoulsFor(lookedHost);
         InteractContext use = new()
         {
             InputAction = Player.InteractController.UseAction,
-            InteractName = PossessPrompt
+            InteractName = canAfford ? PossessPrompt : $"{PossessPrompt} (thiếu hồn: {Souls}/{lookedHost.SoulCost})"
         };
         panel.ShowInfo(new()
         {
@@ -113,6 +136,11 @@ public class PossessionManager : MonoBehaviour
 
     public void Possess(PossessableHost host)
     {
+        if (host == null || !host.CanBePossessed || !HasEnoughSoulsFor(host)) return;
+
+        Souls -= host.SoulCost;
+        OnSoulsChanged?.Invoke(Souls);
+
         Current = host;
         lookedHost = null;
         GameManager.Instance.InteractInfoPanel.HideInfo();
@@ -144,6 +172,26 @@ public class PossessionManager : MonoBehaviour
 
         if (interactRoutine != null) StopCoroutine(interactRoutine);
         interactRoutine = StartCoroutine(EnableInteractWhenUseReleased());
+
+        if (possessionTimerRoutine != null) StopCoroutine(possessionTimerRoutine);
+        if (host.PossessionTimeLimit > 0f)
+            possessionTimerRoutine = StartCoroutine(AutoReleaseAfter(host.PossessionTimeLimit));
+    }
+
+    private IEnumerator AutoReleaseAfter(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        if (!IsGhost) Release();
+    }
+
+    /// <summary>
+    /// Gọi hàm này từ hệ thống nhiệm vụ (ObjectiveManager, Quest...) khi một
+    /// nhiệm vụ/mục tiêu được hoàn thành. Nếu người chơi đang nhập hồn, sẽ tự
+    /// động xuất hồn ra ngay. Nếu đang ở dạng hồn thì không làm gì cả.
+    /// </summary>
+    public void OnObjectiveCompleted()
+    {
+        if (!IsGhost) Release();
     }
 
     public void Release()
@@ -151,6 +199,12 @@ public class PossessionManager : MonoBehaviour
         if (Current == null) return;
         var host = Current;
         Current = null;
+
+        if (possessionTimerRoutine != null)
+        {
+            StopCoroutine(possessionTimerRoutine);
+            possessionTimerRoutine = null;
+        }
 
         Vector3 pos = Player.transform.position;
         Quaternion rot = Quaternion.Euler(0, Player.LookController.LookRotation.x, 0);

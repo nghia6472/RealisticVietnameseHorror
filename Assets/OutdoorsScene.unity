@@ -107407,6 +107407,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   PossessPrompt: "Nh\u1EADp h\u1ED3n"
+  Souls: 3
   HandsHolder: {fileID: 1528099579}
   GhostHandsMaterial: {fileID: 0}
   HandRenderers: []
@@ -142282,6 +142283,10 @@ MonoBehaviour:
   HostID: father
   DisplayName: "Ng\u01B0\u1EDDi cha"
   Unlocked: 1
+  SoulCost: 1
+  MaxPossessions: 2
+  ExhaustedPrompt: "\u0110\xE3 h\u1EBFt l\u01B0\u1EE3t nh\u1EADp h\u1ED3n"
+  PossessionTimeLimit: 6
   WalkSpeed: 3
   RunSpeed: 6
   CrouchSpeed: 2
@@ -142323,6 +142328,7 @@ MonoBehaviour:
   - {fileID: 4286570819891578999}
   BodyColliders:
   - {fileID: 6703474232546528551}
+  NavMeshSearchRadius: 3
 --- !u!114 &6703474232546528553
 MonoBehaviour:
   m_ObjectHideFlags: 0

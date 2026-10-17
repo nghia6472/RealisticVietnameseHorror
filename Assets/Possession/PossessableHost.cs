@@ -9,6 +9,21 @@ public class PossessableHost : MonoBehaviour
     public string DisplayName = "Người cha";
     public bool Unlocked = true;
 
+    [Header("Giới hạn nhập hồn")]
+    [Tooltip("Số hồn cần để nhập vào NPC.")]
+    public int SoulCost = 1;
+    [Tooltip("Số lần có thể nhập vào NPC. Để -1 nếu không giới hạn.")]
+    public int MaxPossessions = -1;
+    [Tooltip("Thông báo khi NPC hết lượt nhập.")]
+    public string ExhaustedPrompt = "Đã hết lượt nhập hồn";
+    [Tooltip("Thời gian trong NPC này mỗi lượt nhập. Để 0 nếu không giới hạn.")]
+    public float PossessionTimeLimit = 0f;
+
+    public int PossessionsRemaining { get; private set; } = -1;
+    public bool IsExhausted => MaxPossessions >= 0 && PossessionsRemaining <= 0;
+
+    public bool CanBePossessed => Unlocked && !IsExhausted;
+
     [Header("Profile khi bị nhập")]
     public float WalkSpeed = 3f;
     public float RunSpeed = 6f;
@@ -35,6 +50,11 @@ public class PossessableHost : MonoBehaviour
 
     public bool IsPossessed { get; private set; }
 
+    private void Awake()
+    {
+        PossessionsRemaining = MaxPossessions;
+    }
+
     public void OnPossessed()
     {
         IsPossessed = true;
@@ -44,6 +64,12 @@ public class PossessableHost : MonoBehaviour
         foreach (var b in AIBehaviours) b.enabled = false;
         foreach (var c in BodyColliders) c.enabled = false;
         foreach (var r in BodyRenderers) r.enabled = false;
+
+        if (MaxPossessions >= 0)
+        {
+            PossessionsRemaining = Mathf.Max(0, PossessionsRemaining - 1);
+            if (IsExhausted) Unlocked = false;
+        }
     }
 
     public void OnReleased(Vector3 position, Quaternion rotation)
