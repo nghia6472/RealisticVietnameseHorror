@@ -15,12 +15,14 @@ public class PossessionManager : MonoBehaviour
     public LayerMask BlockMask;
     public string PossessPrompt = "Nhập hồn";
 
-    [Header("Hồn")]
-    [Tooltip("Số hồn hiện có.")]
+    [Header("Hồn (Currency)")]
+    [Tooltip("Số hồn người chơi hiện có, thu thập được từ việc giải đố.")]
     public int Souls = 0;
 
+    /// <summary>Bắn mỗi khi số hồn thay đổi, dùng để cập nhật UI.</summary>
     public event Action<int> OnSoulsChanged;
 
+    /// <summary>Có đủ hồn để nhập vào host chỉ định không (mỗi NPC tốn số hồn riêng, xem PossessableHost.SoulCost).</summary>
     public bool HasEnoughSoulsFor(PossessableHost host) => host != null && Souls >= host.SoulCost;
 
     [Header("Hands")]
@@ -33,6 +35,21 @@ public class PossessionManager : MonoBehaviour
 
     public PossessableHost Current { get; private set; }
     public bool IsGhost => Current == null;
+
+    private float possessionEndTime = -1f;
+
+    /// <summary>
+    /// Thời gian (giây) còn lại trước khi tự động xuất hồn. Trả về -1 khi
+    /// đang ở dạng hồn hoặc NPC hiện tại không giới hạn thời gian nhập hồn.
+    /// </summary>
+    public float PossessionTimeRemaining
+    {
+        get
+        {
+            if (IsGhost || possessionEndTime < 0f) return -1f;
+            return Mathf.Max(0f, possessionEndTime - Time.time);
+        }
+    }
 
     private PlayerManager Player => PlayerManager.Instance;
     private PlayerStateMachine Machine => Player.PlayerStateMachine;
@@ -47,6 +64,7 @@ public class PossessionManager : MonoBehaviour
 
     private void Awake() => Instance = this;
 
+    /// <summary>Cộng thêm hồn cho người chơi (gọi từ hệ thống giải đố/nhiệm vụ khi hoàn thành).</summary>
     public void AddSouls(int amount)
     {
         if (amount == 0) return;
@@ -107,7 +125,9 @@ public class PossessionManager : MonoBehaviour
             HostMask | BlockMask, QueryTriggerInteraction.Ignore))
         {
             found = hit.collider.GetComponentInParent<PossessableHost>();
-            if (found != null && !found.CanBePossessed) found = null;
+            // Chỉ ẩn hẳn prompt khi NPC bị khoá cố tình (puzzle/story).
+            // Hết lượt hoặc thiếu hồn vẫn hiện panel, chỉ đổi nội dung bên dưới.
+            if (found != null && !found.Unlocked) found = null;
         }
 
         var panel = GameManager.Instance.InteractInfoPanel;
@@ -119,13 +139,27 @@ public class PossessionManager : MonoBehaviour
             return;
         }
 
+        // Cập nhật lại mỗi frame (kể cả khi vẫn đang nhìn cùng 1 host) để phản
+        // ánh đúng khi số hồn thay đổi trong lúc đang ngắm NPC.
         lookedHost = found;
 
         bool canAfford = HasEnoughSoulsFor(lookedHost);
+        string soulsLabel = canAfford
+            ? $"(Hồn: {Souls}/{lookedHost.SoulCost})"
+            : $"(Hồn: <color=#FF4444>{Souls}/{lookedHost.SoulCost}</color>)";
+
+        string promptText;
+        if (lookedHost.IsExhausted)
+            promptText = lookedHost.ExhaustedPrompt;
+        else if (!canAfford)
+            promptText = $"Không đủ hồn để nhập {soulsLabel}";
+        else
+            promptText = $"{PossessPrompt} {soulsLabel}";
+
         InteractContext use = new()
         {
             InputAction = Player.InteractController.UseAction,
-            InteractName = canAfford ? PossessPrompt : $"{PossessPrompt} (thiếu hồn: {Souls}/{lookedHost.SoulCost})"
+            InteractName = promptText
         };
         panel.ShowInfo(new()
         {
@@ -175,9 +209,17 @@ public class PossessionManager : MonoBehaviour
 
         if (possessionTimerRoutine != null) StopCoroutine(possessionTimerRoutine);
         if (host.PossessionTimeLimit > 0f)
+        {
+            possessionEndTime = Time.time + host.PossessionTimeLimit;
             possessionTimerRoutine = StartCoroutine(AutoReleaseAfter(host.PossessionTimeLimit));
+        }
+        else
+        {
+            possessionEndTime = -1f;
+        }
     }
 
+    /// <summary>Tự động xuất hồn khi hết thời gian cho phép ở trong NPC.</summary>
     private IEnumerator AutoReleaseAfter(float seconds)
     {
         yield return new WaitForSeconds(seconds);
@@ -205,6 +247,7 @@ public class PossessionManager : MonoBehaviour
             StopCoroutine(possessionTimerRoutine);
             possessionTimerRoutine = null;
         }
+        possessionEndTime = -1f;
 
         Vector3 pos = Player.transform.position;
         Quaternion rot = Quaternion.Euler(0, Player.LookController.LookRotation.x, 0);
