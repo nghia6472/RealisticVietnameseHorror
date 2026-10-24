@@ -16,13 +16,23 @@ public class PossessionManager : MonoBehaviour
     public string PossessPrompt = "Nhập hồn";
     [Tooltip("Thời gian (giây) phải giữ nút tương tác để nhập hồn vào NPC.")]
     public float HoldToPossessDuration = 1f;
+    [Tooltip("Thông báo khi giữ nút xong nhưng người chơi không đủ hồn.")]
+    public string NotEnoughSoulsMessage = "Không đủ hồn để nhập";
 
     [Header("Hồn (Currency)")]
     [Tooltip("Số hồn người chơi hiện có, thu thập được từ việc giải đố.")]
     public int Souls = 0;
 
+    /// <summary>Bắn mỗi khi số hồn thay đổi, dùng để cập nhật UI.</summary>
     public event Action<int> OnSoulsChanged;
 
+    /// <summary>
+    /// Bắn khi giữ nút đủ lâu nhưng không thể nhập hồn (thiếu hồn / hết lượt).
+    /// Tham số là thông báo lý do để UI hiển thị.
+    /// </summary>
+    public event Action<string> OnPossessRejected;
+
+    /// <summary>Có đủ hồn để nhập vào host chỉ định không (mỗi NPC tốn số hồn riêng, xem PossessableHost.SoulCost).</summary>
     public bool HasEnoughSoulsFor(PossessableHost host) => host != null && Souls >= host.SoulCost;
 
     [Header("Hands")]
@@ -38,6 +48,10 @@ public class PossessionManager : MonoBehaviour
 
     private float possessionEndTime = -1f;
 
+    /// <summary>
+    /// Thời gian (giây) còn lại trước khi tự động xuất hồn. Trả về -1 khi
+    /// đang ở dạng hồn hoặc NPC hiện tại không giới hạn thời gian nhập hồn.
+    /// </summary>
     public float PossessionTimeRemaining
     {
         get
@@ -60,10 +74,12 @@ public class PossessionManager : MonoBehaviour
     private PossessableHost holdTarget;
     private float possessHoldTimer;
 
+    /// <summary>Tiến trình giữ nút để nhập hồn (0-1), dùng cho thanh progress UI nếu cần.</summary>
     public float PossessHoldProgress => HoldToPossessDuration > 0f ? Mathf.Clamp01(possessHoldTimer / HoldToPossessDuration) : 0f;
 
     private void Awake() => Instance = this;
 
+    /// <summary>Cộng thêm hồn cho người chơi (gọi từ hệ thống giải đố/nhiệm vụ khi hoàn thành).</summary>
     public void AddSouls(int amount)
     {
         if (amount == 0) return;
@@ -113,11 +129,13 @@ public class PossessionManager : MonoBehaviour
         }
     }
 
+    /// <summary>Xử lý giữ nút tương tác đủ lâu để nhập hồn vào NPC đang ngắm.</summary>
     private void UpdatePossessHold(bool useHeld)
     {
-        bool validTarget = lookedHost != null && lookedHost.CanBePossessed && HasEnoughSoulsFor(lookedHost);
-
-        if (!useHeld || !validTarget)
+        // Cho phép giữ nút chạy hết thanh progress kể cả khi thiếu hồn / hết lượt;
+        // kết quả (nhập được hay bị từ chối) chỉ được xét khi thanh chạy xong.
+        // NPC bị khoá cố tình (Unlocked = false) đã bị loại từ UpdateLookedHost.
+        if (!useHeld || lookedHost == null)
         {
             if (holdTarget != null) GameManager.Instance.ShowInteractProgress(false, 0f);
             holdTarget = null;
@@ -140,7 +158,16 @@ public class PossessionManager : MonoBehaviour
             holdTarget = null;
             possessHoldTimer = 0f;
             GameManager.Instance.ShowInteractProgress(false, 0f);
-            Possess(target);
+
+            if (target.CanBePossessed && HasEnoughSoulsFor(target))
+            {
+                Possess(target);
+            }
+            else
+            {
+                string reason = target.IsExhausted ? target.ExhaustedPrompt : NotEnoughSoulsMessage;
+                OnPossessRejected?.Invoke(reason);
+            }
         }
     }
 
@@ -153,6 +180,8 @@ public class PossessionManager : MonoBehaviour
             HostMask | BlockMask, QueryTriggerInteraction.Ignore))
         {
             found = hit.collider.GetComponentInParent<PossessableHost>();
+            // Chỉ ẩn hẳn prompt khi NPC bị khoá cố tình (puzzle/story).
+            // Hết lượt hoặc thiếu hồn vẫn hiện panel, chỉ đổi nội dung bên dưới.
             if (found != null && !found.Unlocked) found = null;
         }
 
@@ -165,6 +194,8 @@ public class PossessionManager : MonoBehaviour
             return;
         }
 
+        // Cập nhật lại mỗi frame (kể cả khi vẫn đang nhìn cùng 1 host) để phản
+        // ánh đúng khi số hồn thay đổi trong lúc đang ngắm NPC.
         lookedHost = found;
 
         bool canAfford = HasEnoughSoulsFor(lookedHost);
@@ -172,18 +203,12 @@ public class PossessionManager : MonoBehaviour
             ? $"(Hồn: {Souls}/{lookedHost.SoulCost})"
             : $"(Hồn: <color=#FF4444>{Souls}/{lookedHost.SoulCost}</color>)";
 
-        string promptText;
-        if (lookedHost.IsExhausted)
-            promptText = lookedHost.ExhaustedPrompt;
-        else if (!canAfford)
-            promptText = $"Không đủ hồn để nhập {soulsLabel}";
-        else
-            promptText = $"{PossessPrompt} {soulsLabel}";
-
+        // Prompt luôn giữ dạng bình thường; lý do bị từ chối chỉ hiện sau khi
+        // giữ nút xong (xem OnPossessRejected).
         InteractContext use = new()
         {
             InputAction = Player.InteractController.UseAction,
-            InteractName = promptText
+            InteractName = $"{PossessPrompt} {soulsLabel}"
         };
         panel.ShowInfo(new()
         {
@@ -243,6 +268,7 @@ public class PossessionManager : MonoBehaviour
         }
     }
 
+    /// <summary>Tự động xuất hồn khi hết thời gian cho phép ở trong NPC.</summary>
     private IEnumerator AutoReleaseAfter(float seconds)
     {
         yield return new WaitForSeconds(seconds);

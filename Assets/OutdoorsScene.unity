@@ -97817,7 +97817,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 23.7}
+  m_AnchoredPosition: {x: 0, y: 23.699951}
   m_SizeDelta: {x: 533.1, y: 64.7}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &1407155475
@@ -107833,6 +107833,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   PossessPrompt: "Nh\u1EADp h\u1ED3n"
+  HoldToPossessDuration: 1.5
   Souls: 1
   HandsHolder: {fileID: 1528099579}
   GhostHandsMaterial: {fileID: 0}
