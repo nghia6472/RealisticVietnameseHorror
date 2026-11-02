@@ -16,6 +16,8 @@ public class PossessionManager : MonoBehaviour
     public string PossessPrompt = "Nhập hồn";
     [Tooltip("Thời gian (giây) phải giữ nút tương tác để nhập hồn vào NPC.")]
     public float HoldToPossessDuration = 1f;
+    [Tooltip("Thời gian (giây) phải giữ phím G để thoát hồn khỏi NPC.")]
+    public float HoldToReleaseDuration = 1f;
     [Tooltip("Thông báo khi giữ nút xong nhưng người chơi không đủ hồn.")]
     public string NotEnoughSoulsMessage = "Không đủ hồn để nhập";
 
@@ -73,6 +75,10 @@ public class PossessionManager : MonoBehaviour
 
     private PossessableHost holdTarget;
     private float possessHoldTimer;
+    private float releaseHoldTimer;
+
+    /// <summary>Tiến trình giữ G để thoát hồn (0-1).</summary>
+    public float ReleaseHoldProgress => HoldToReleaseDuration > 0f ? Mathf.Clamp01(releaseHoldTimer / HoldToReleaseDuration) : 0f;
 
     /// <summary>Tiến trình giữ nút để nhập hồn (0-1), dùng cho thanh progress UI nếu cần.</summary>
     public float PossessHoldProgress => HoldToPossessDuration > 0f ? Mathf.Clamp01(possessHoldTimer / HoldToPossessDuration) : 0f;
@@ -122,11 +128,29 @@ public class PossessionManager : MonoBehaviour
             UpdateLookedHost();
             UpdatePossessHold(useHeld);
         }
-        else if (Keyboard.current.gKey.wasPressedThisFrame
-                 && !Player.ExamineController.IsExamining)
+        else
         {
-            Release();
+            UpdateReleaseHold();
         }
+    }
+
+    /// <summary>Giữ phím G đủ lâu để thoát hồn khỏi NPC đang nhập.</summary>
+    private void UpdateReleaseHold()
+    {
+        bool gHeld = Keyboard.current != null && Keyboard.current.gKey.isPressed;
+
+        if (!gHeld || Player.ExamineController.IsExamining)
+        {
+            if (releaseHoldTimer > 0f) GameManager.Instance.ShowInteractProgress(false, 0f);
+            releaseHoldTimer = 0f;
+            return;
+        }
+
+        releaseHoldTimer += Time.deltaTime;
+        GameManager.Instance.ShowInteractProgress(true, ReleaseHoldProgress);
+
+        if (releaseHoldTimer >= HoldToReleaseDuration)
+            Release(); // Release() tự reset timer và ẩn progress
     }
 
     /// <summary>Xử lý giữ nút tương tác đủ lâu để nhập hồn vào NPC đang ngắm.</summary>
@@ -224,6 +248,7 @@ public class PossessionManager : MonoBehaviour
         Souls -= host.SoulCost;
         OnSoulsChanged?.Invoke(Souls);
 
+        releaseHoldTimer = 0f;
         Current = host;
         lookedHost = null;
         GameManager.Instance.InteractInfoPanel.HideInfo();
@@ -290,6 +315,10 @@ public class PossessionManager : MonoBehaviour
         if (Current == null) return;
         var host = Current;
         Current = null;
+
+        // Reset tiến trình giữ G (Release có thể được gọi từ hết giờ / nhiệm vụ xong)
+        if (releaseHoldTimer > 0f) GameManager.Instance.ShowInteractProgress(false, 0f);
+        releaseHoldTimer = 0f;
 
         if (possessionTimerRoutine != null)
         {
