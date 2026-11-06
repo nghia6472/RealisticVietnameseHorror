@@ -65669,6 +65669,11 @@ MonoBehaviour:
   rightArmRenderers: []
   rightArmBones:
   - {fileID: 1574001028}
+  leftArmBones: []
+  itemsHidingLeftArm:
+  - Lighter
+  hideLeftArmForAllItems: 0
+  debugLogItemName: 1
 --- !u!114 &766096705
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -150419,7 +150424,7 @@ MonoBehaviour:
   SoulCost: 1
   MaxPossessions: 2
   ExhaustedPrompt: "\u0110\xE3 h\u1EBFt l\u01B0\u1EE3t nh\u1EADp h\u1ED3n"
-  PossessionTimeLimit: 15
+  PossessionTimeLimit: 300
   WalkSpeed: 3
   RunSpeed: 6
   CrouchSpeed: 2
