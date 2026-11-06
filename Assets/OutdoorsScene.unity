@@ -114648,7 +114648,7 @@ MonoBehaviour:
   NotEnoughSoulsMessage: "Kh\xF4ng \u0111\u1EE7 h\u1ED3n \u0111\u1EC3 nh\u1EADp"
   Souls: 1
   HandsHolder: {fileID: 1528099579}
-  GhostHandsMaterial: {fileID: 0}
+  GhostHandsMaterial: {fileID: 2100000, guid: 5337158ef2cdbf24c9142b73a82dc45b, type: 2}
   HandRenderers: []
 --- !u!1 &1494700327
 GameObject:
